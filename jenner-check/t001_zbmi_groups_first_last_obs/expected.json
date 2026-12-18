@@ -1,0 +1,20 @@
+{
+  "_captured_at": "2026-12-18T03:37:28.322178Z",
+  "_captured_run_id": "r_fa79fa369f62486d9a2ffe452eae9824",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.EG_DATA has 90 observations and 8 variables.",
+    "NOTE: The data set WORK.EG_DATA has 90 observations and 9 variables.",
+    "NOTE: PROCEDURE FREQ used (Total process time):",
+    "NOTE: PROCEDURE SGPLOT used (Total process time):"
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

@@ -1,0 +1,176 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          data eg_data;
+5          infile datalines dsd truncover;
+6          input subject :$12. instanceid instancedate :yymmdd10. zbmi ageinmonths momethnicity cmr_zscr_tot_adj CHILDGENDER1 :$6.;
+7          format instancedate yymmdd10.;
+8          datalines;
+99         ;
+100        run;
+
+NOTE: The data set WORK.EG_DATA has 90 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+101
+102        *The main method for data manipulation in SAS is the "data step";
+103
+104        data eg_data; *this line defines the output dataset;
+105        set eg_data; *this line defines the input dataset;
+106        format zbmi_group $15.;
+107        if missing(zbmi) then zbmi_group = ""; *careful! SAS treats missing like negative infinity for logical tests;
+108        else if zbmi < -2 then zbmi_group = "Underweight";
+109        else if zbmi < 1 then zbmi_group = "Normal Weight";
+110        else if zbmi < 2 then zbmi_group = "Overweight";
+111        else zbmi_group = "Obese";
+112        run; *"run" at the end tells SAS that you're done the data steps and it will now execute your code;
+
+NOTE: There were 90 observations read from the data set WORK.EG_DATA.
+NOTE: The data set WORK.EG_DATA has 90 observations and 9 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+113
+114        proc freq data=eg_data;
+115        table zbmi_group;
+116        run;
+NOTE: There were 90 observations read from the data set WORK.EG_DATA.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+117
+118        proc freq data=eg_data;
+119        table zbmi_group*childgender1 /chisq;
+120        run;
+NOTE: There were 90 observations read from the data set WORK.EG_DATA.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+121
+122        *some basic plots (in my experience sgplot has become the SAS plotting work-horse);
+123        proc sgplot data=eg_data;
+124        scatter x=ageinmonths y=zbmi;
+125        *loess x=ageinmonths y=zbmi;
+126        run;
+NOTE: Listing image output written to ./ods_output/sgplot.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.13 seconds
+      cpu time            0.11 seconds
+      
+
+127
+128
+129        proc sgplot data=eg_data;
+130        vbox zbmi /group=childgender1 ;
+131        run;
+NOTE: Listing image output written to ./ods_output/sgplot1.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.08 seconds
+      cpu time            0.08 seconds
+      
+
+132
+133        *what if we want a dataset with just the first observation per subject?;
+134        *first let's sort the data;
+135        proc sort data=eg_data;
+136        by subject ageinmonths;
+137        run;
+NOTE: There were 90 observations read from the data set WORK.EG_DATA.
+NOTE: The data set WORK.EG_DATA has 90 observations and 9 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.01 seconds
+      
+
+138
+139        *now "sort" by subject, but only keep the first row of subject;
+140        proc sort data=eg_data nodupkey out=baseline_data;
+141        by subject;
+142        run;
+NOTE: There were 90 observations read from the data set WORK.EG_DATA.
+NOTE: 48 observations with duplicate key values were deleted.
+NOTE: The data set WORK.BASELINE_DATA has 42 observations and 9 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+143
+144        *what if we want a dataset with just the last observation per subject?;
+145        *first let's sort the data;
+146        proc sort data=eg_data;
+147        by subject descending ageinmonths;
+148        run;
+NOTE: There were 90 observations read from the data set WORK.EG_DATA.
+NOTE: The data set WORK.EG_DATA has 90 observations and 9 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+149
+150        *now "sort" by subject, but only keep the first row of subject;
+151        proc sort data=eg_data nodupkey out=last_obs_data;
+152        by subject;
+153        run;
+NOTE: There were 90 observations read from the data set WORK.EG_DATA.
+NOTE: 48 observations with duplicate key values were deleted.
+NOTE: The data set WORK.LAST_OBS_DATA has 42 observations and 9 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+154
+155        *keeping just some variables;
+156        data last_obs_data_zbmi;
+157        set last_obs_data;
+158        keep subject zbmi;
+159        run;
+
+NOTE: There were 42 observations read from the data set WORK.LAST_OBS_DATA.
+NOTE: The data set WORK.LAST_OBS_DATA_ZBMI has 42 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+160
+161        *removing just some variables;
+162        data last_obs_data_alt;
+163        set last_obs_data;
+164        drop instancedate;
+165        run;
+
+NOTE: There were 42 observations read from the data set WORK.LAST_OBS_DATA.
+NOTE: The data set WORK.LAST_OBS_DATA_ALT has 42 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+166
+167        *keeping only those underweight (from the last observation);
+168        data last_obs_data_UW;
+169        set last_obs_data;
+170        where zbmi < (-2);
+171        run;
+
+NOTE: There were 0 observations read from the data set WORK.LAST_OBS_DATA.
+      WHERE zbmi<-2;
+NOTE: The data set WORK.LAST_OBS_DATA_UW has 0 observations and 9 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+

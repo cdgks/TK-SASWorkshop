@@ -1,0 +1,118 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          data eg_data;
+5          infile datalines dsd truncover;
+6          input subject :$12. instanceid instancedate :yymmdd10. zbmi ageinmonths momethnicity cmr_zscr_tot_adj CHILDGENDER1 :$6.;
+7          format instancedate yymmdd10.;
+8          datalines;
+107        ;
+108        run;
+
+NOTE: The data set WORK.EG_DATA has 98 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+109
+110        data eg_data2;
+111        infile datalines dsd truncover;
+112        input subject :$12. instanceid FAMILY_INCOM :$30.;
+113        datalines;
+212        ;
+213        run;
+
+NOTE: The data set WORK.EG_DATA2 has 98 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+214
+215        *oh no! the data isn't properly sorted, you need to do that first!;
+216        proc sort data=eg_data;
+217        by subject instanceid;
+218        run;
+NOTE: There were 98 observations read from the data set WORK.EG_DATA.
+NOTE: The data set WORK.EG_DATA has 98 observations and 8 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+219
+220        proc sort data=eg_data2;
+221        by subject instanceid;
+222        run;
+NOTE: There were 98 observations read from the data set WORK.EG_DATA2.
+NOTE: The data set WORK.EG_DATA2 has 98 observations and 3 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+223
+224        data combined_data;
+225        merge eg_data eg_data2;
+226        by subject instanceid;
+227        run;
+
+NOTE: There were 98 observations read from the data set WORK.EG_DATA.
+NOTE: There were 98 observations read from the data set WORK.EG_DATA2.
+NOTE: The data set WORK.COMBINED_DATA has 98 observations and 9 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+228
+229        *different way to merge data together using update;
+230        data combined_data;
+231        update eg_data eg_data2;
+232        by subject instanceid;
+233        run;
+
+NOTE: There were 98 observations read from the data set WORK.EG_DATA.
+NOTE: There were 98 observations read from the data set WORK.EG_DATA2.
+NOTE: The data set WORK.COMBINED_DATA has 98 observations and 9 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+234
+235        *this site explains the differences pretty well: https://documentation.sas.com/?cdcId=pgmsascdc&cdcVersion=9.4_3.5&docsetId=basess&docsetTarget=n1qgf6rn4q6h39n15n9613l3z1d2.htm&locale=en;
+236        *I find 'update' most useful if I want to merge 1 to 1, and 'merge' most useful if I want to do a many to 1 merge;
+237
+238        *you can also specify if you only want to include observations from one of the datasets;
+239        data combined_data;
+240        merge eg_data(in=a) eg_data2;
+241        by subject instanceid;
+242        if a;
+243        run;
+
+NOTE: There were 98 observations read from the data set WORK.EG_DATA.
+NOTE: There were 98 observations read from the data set WORK.EG_DATA2.
+NOTE: The data set WORK.COMBINED_DATA has 98 observations and 9 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+244
+245        *restricted cubic splines (based on https://blogs.sas.com/content/iml/2017/04/19/restricted-cubic-splines-sas.html);
+246        proc GLIMMIX  data=combined_data;
+247        class momethnicity CHILDGENDER1;
+248          effect cmr_spl = spline(cmr_zscr_tot_adj / details naturalcubic basis=tpf(noint)
+249                                       knotmethod=PERCENTILELIST(5 27.5 50 72.5 95) );
+250        model zbmi = ageinmonths momethnicity CHILDGENDER1 cmr_spl /s;
+251        run;
+NOTE: Convergence criterion (GCONV=1E-8) satisfied.
+NOTE: PROCEDURE GLIMMIX used (Total process time):
+      real time           0.28 seconds
+      cpu time            0.26 seconds
+      
+
+252

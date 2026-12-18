@@ -1,0 +1,255 @@
+                                                   The Jenner System               03:37 Friday, December 18, 2026     1
+
+
+                                                    The MI Procedure
+
+
+                                                   Model Information                  
+
+                                  Description                       Value             
+                                  --------------------------------  ------------------
+                                  Data Set                          WORK.COMBINED_DATA
+                                  Method                            FCS               
+                                  Number of Imputations             20                
+                                  Number of Burn-in Iterations      20                
+                                  Seed for random number generator  894321            
+
+
+
+                                                FCS Model Specification                   
+
+                             Method                 Imputed Variables                     
+                             ---------------------  --------------------------------------
+                             Regression             zbmi ageinmonths cmr_zscr_tot_adj     
+                             Discriminant Function  momethnicity CHILDGENDER1 FAMILY_INCOM
+
+
+
+                                                                       Missing Data Patterns                                                                       
+
+   Group  zbmi      ageinmonths  momethnicity  CHILDGENDER1  cmr_zscr_tot_adj  FAMILY_INCOM      Freq   Percent  Mean zbmi  Mean ageinmonths  Mean cmr_zscr_tot_adj
+--------  --------  -----------  ------------  ------------  ----------------  ------------  --------  --------  ---------  ----------------  ---------------------
+       1  X         X            X             X             X                 X                   93     94.90   0.595575         82.225806              -0.034048
+       2  X         X            X             X             .                 X                    3      3.06   0.704206         97.000000                      .
+       3  X         X            X             .             X                 X                    1      1.02   0.238519        112.000000               1.383569
+       4  X         X            .             X             X                 X                    1      1.02   0.857008         85.000000               0.276688
+
+
+
+                                                   Variance Information (20 Imputations)                                                    
+
+Variable           Between     Within      Total        DF  Relative Increase in Variance  Fraction Missing Information  Relative Efficiency
+----------------  --------  ---------  ---------  --------  -----------------------------  ----------------------------  -------------------
+zbmi              0.000000   0.004630   0.004630    95.060                       0.000000                      0.000000             1.000000
+ageinmonths       0.000000  13.663054  13.663054    95.060                       0.000000                      0.000000             1.000000
+cmr_zscr_tot_adj  0.000326   0.011102   0.011445    91.813                       0.030879                      0.030045             0.998500
+
+
+
+                                                Parameter Estimates (20 Imputations)                                                
+
+Variable               Mean  Std Error    95% LCL    95% UCL        DF    Minimum    Maximum       Mu0  t for H0: Mean=Mu0  Pr > |t|
+----------------  ---------  ---------  ---------  ---------  --------  ---------  ---------  --------  ------------------  --------
+zbmi               0.597925   0.068046   0.462839   0.733012    95.060   0.597925   0.597925  0.000000                8.79    0.0000
+ageinmonths       83.010204   3.696357  75.672068  90.348340    95.060  83.010204  83.010204  0.000000               22.46    0.0000
+cmr_zscr_tot_adj  -0.010259   0.106980  -0.222736   0.202217    91.813  -0.056692   0.012633  0.000000               -0.10    0.9238
+
+
+
+                                                   The Jenner System               03:37 Friday, December 18, 2026     2
+
+
+--------------------------------------------------- _Imputation_=1 ---------------------------------------------------
+                                                  The Mixed Procedure
+                                                   Model Information           
+
+                                        Data Set                   WORK.MI_TEST
+                                        Dependent Variable                 zbmi
+                                        Covariance Structure           Diagonal
+                                        Estimation Method                Type 3
+                                        Residual Variance Method        Profile
+                                        Fixed Effects SE Method     Model-Based
+                                        Degrees of Freedom Method      Residual
+
+                                                Class Level Information       
+
+                                         Class           Levels  Values       
+                                         ------------  --------  -------------
+                                         momethnicity         7  1 2 3 4 5 6 7
+                                         CHILDGENDER1         2  Female Male  
+
+                                                      Dimensions           
+
+                                            Covariance Parameters         1
+                                            Columns in X                 12
+                                            Columns in Z                  0
+                                            Subjects                      1
+                                            Max Obs per Subject          98
+
+                                                Number of Observations          
+
+                                       Number of Observations Read            98
+                                       Number of Observations Used            98
+                                       Number of Observations Not Used         0
+
+                                                      Type 3 Analysis of Variance                                                       
+
+Source                  DF  Sum of Squares  Mean Square  Expected Mean Square                 Error Term    Error DF   F Value    Pr > F
+----------------  --------  --------------  -----------  -----------------------------------  ------------  --------  --------  --------
+ageinmonths              1        0.598870     0.598870  Var(Residual) + Q(ageinmonths)       MS(Residual)        88      1.30    0.2577
+momethnicity             6        2.690291     0.448382  Var(Residual) + Q(momethnicity)      MS(Residual)        88      0.97    0.4493
+CHILDGENDER1             1        0.002390     0.002390  Var(Residual) + Q(CHILDGENDER1)      MS(Residual)        88      0.01    0.9428
+cmr_zscr_tot_adj         1        0.016539     0.016539  Var(Residual) + Q(cmr_zscr_tot_adj)  MS(Residual)        88      0.04    0.8503
+Residual                88       40.612108     0.461501  Var(Residual)                                                                  
+
+                                             Covariance Parameter Estimates
+
+                                             Cov Parm  Estimate
+                                             --------  --------
+                                             Residual    0.4615
+
+                                                     Fit Statistics          
+
+                                           -2 Res Log Likelihood        211.4
+                                           AIC (Smaller is Better)      213.4
+                                           AICC (Smaller is Better)     213.4
+                                           BIC (Smaller is Better)      215.9
+
+                                               Solution for Fixed Effects                                     
+
+          Effect            momethnicity  CHILDGENDER1  Estimate  Standard Error        DF   t Value  Pr > |t|
+          ----------------  ------------  ------------  --------  --------------  --------  --------  --------
+          Intercept                                       0.3991          0.7078        88      0.56    0.5743
+          ageinmonths                                   -0.00218        0.001915        88     -1.14    0.2577
+          momethnicity      1                             0.5011          0.7034        88      0.71    0.4781
+          momethnicity      2                             0.2620          0.7084        88      0.37    0.7124
+          momethnicity      3                             0.1412          0.7172        88      0.20    0.8443
+          momethnicity      4                             0.1170          0.8487        88      0.14    0.8907
+          momethnicity      5                            -0.2879          0.9636        88     -0.30    0.7659
+          momethnicity      6                            -0.2311          0.9841        88     -0.23    0.8149
+          momethnicity      7                                  0               .         .         .         .
+          CHILDGENDER1                    Female         0.01063          0.1477        88      0.07    0.9428
+          CHILDGENDER1                    Male                 0               .         .         .         .
+          cmr_zscr_tot_adj                              -0.01322         0.06985        88     -0.19    0.8503
+
+                                             Type 3 Tests of Fixed Effects              
+
+                                Effect              Num DF    Den DF   F Value    Pr > F
+                                ----------------  --------  --------  --------  --------
+                                ageinmonths              1        88      1.30    0.2577
+                                momethnicity             6        88      0.97    0.4493
+                                CHILDGENDER1             1        88      0.01    0.9428
+                                cmr_zscr_tot_adj         1        88      0.04    0.8503
+
+
+                                                   The Jenner System               03:37 Friday, December 18, 2026     3
+
+--------------------------------------------------- _Imputation_=2 ---------------------------------------------------
+                                                  The Mixed Procedure
+                                                   Model Information           
+
+                                        Data Set                   WORK.MI_TEST
+                                        Dependent Variable                 zbmi
+                                        Covariance Structure           Diagonal
+                                        Estimation Method                Type 3
+                                        Residual Variance Method        Profile
+                                        Fixed Effects SE Method     Model-Based
+                                        Degrees of Freedom Method      Residual
+
+                                                Class Level Information      
+
+                                          Class           Levels  Values     
+                                          ------------  --------  -----------
+                                          momethnicity         2  2 4        
+                                          CHILDGENDER1         2  Female Male
+
+                                                      Dimensions           
+
+                                            Covariance Parameters         1
+                                            Columns in X                  7
+                                            Columns in Z                  0
+                                            Subjects                      1
+                                            Max Obs per Subject           2
+
+                                                Number of Observations          
+
+                                       Number of Observations Read             2
+                                       Number of Observations Used             2
+                                       Number of Observations Not Used         0
+
+                                              Type 3 Analysis of Variance                                              
+
+Source                  DF  Sum of Squares  Mean Square  Expected Mean Square  Error Term  Error DF   F Value    Pr > F
+----------------  --------  --------------  -----------  --------------------  ----------  --------  --------  --------
+ageinmonths              0        0.000000            .  Var(Residual)                                                 
+momethnicity             0        0.000000            .  Var(Residual)                                                 
+CHILDGENDER1             0        0.000000            .  Var(Residual)                                                 
+cmr_zscr_tot_adj         0        0.000000            .  Var(Residual)                                                 
+Residual                 0        0.000000            .  Var(Residual)                                                 
+
+                                             Covariance Parameter Estimates
+
+                                             Cov Parm  Estimate
+                                             --------  --------
+                                             Residual         .
+
+                                               Solution for Fixed Effects                                     
+
+          Effect            momethnicity  CHILDGENDER1  Estimate  Standard Error        DF   t Value  Pr > |t|
+          ----------------  ------------  ------------  --------  --------------  --------  --------  --------
+          Intercept                                       5.8994               .         1         .         .
+          ageinmonths                                   -0.04206               .         1         .         .
+          momethnicity      2                                  0               .         .         .         .
+          momethnicity      4                                  0               .         .         .         .
+          CHILDGENDER1                    Female               0               .         .         .         .
+          CHILDGENDER1                    Male                 0               .         .         .         .
+          cmr_zscr_tot_adj                                     0               .         .         .         .
+
+                                             Type 3 Tests of Fixed Effects              
+
+                                Effect              Num DF    Den DF   F Value    Pr > F
+                                ----------------  --------  --------  --------  --------
+                                ageinmonths              0         1         .         .
+                                momethnicity             0         1         .         .
+                                CHILDGENDER1             0         1         .         .
+                                cmr_zscr_tot_adj         0         1         .         .
+
+                                                  Imputation - pooling             03:37 Friday, December 18, 2026     4
+
+
+                                                The MIANALYZE Procedure
+
+                     Multiple Imputation Parameter Estimates
+
+Parameter            momethnicity CHILDGENDER1     Estimate    Std Error 95% CI Lower 95% CI Upper         DF    t Value   Pr > |t|
+-------------------- ------------ ------------ ------------ ------------ ------------ ------------ ---------- ---------- ----------
+Intercept                                          3.149254            .            .            .          .          .          .
+AGEINMONTHS                                       -0.022122            .            .            .          .          .          .
+MOMETHNICITY         1                             0.501065            .            .            .       0.00       0.00     1.0000
+MOMETHNICITY         2                             0.130993            .            .            .          .          .          .
+MOMETHNICITY         3                             0.141242            .            .            .       0.00       0.00     1.0000
+MOMETHNICITY         4                             0.058509            .            .            .          .          .          .
+MOMETHNICITY         5                            -0.287856            .            .            .       0.00       0.00     1.0000
+MOMETHNICITY         6                            -0.231092            .            .            .       0.00       0.00     1.0000
+MOMETHNICITY         7                             0.000000            .            .            .          .          .          .
+CHILDGENDER1                      Female           0.005313            .            .            .          .          .          .
+CHILDGENDER1                      Male             0.000000            .            .            .          .          .          .
+CMR_ZSCR_TOT_ADJ                                  -0.006612            .            .            .          .          .          .
+
+                     Multiple Imputation Variance Information
+
+Parameter            momethnicity CHILDGENDER1      Between       Within        Total         DF Rel Increase Frac Missing    Rel Effic
+-------------------- ------------ ------------ ------------ ------------ ------------ ---------- ------------ ------------ ------------
+Intercept                                         15.126962            .            .          .            .            .            .
+AGEINMONTHS                                        0.000795            .            .          .            .            .            .
+MOMETHNICITY         1                                    .     0.494757            .       0.00            .     0.000000     1.000000
+MOMETHNICITY         2                             0.034318            .            .          .            .            .            .
+MOMETHNICITY         3                                    .     0.514334            .       0.00            .     0.000000     1.000000
+MOMETHNICITY         4                             0.006847            .            .          .            .            .            .
+MOMETHNICITY         5                                    .     0.928592            .       0.00            .     0.000000     1.000000
+MOMETHNICITY         6                                    .     0.968494            .       0.00            .     0.000000     1.000000
+MOMETHNICITY         7                                    .            .            .          .            .            .            .
+CHILDGENDER1                      Female           0.000056            .            .          .            .            .            .
+CHILDGENDER1                      Male             0.000000            .            .          .            .            .            .
+CMR_ZSCR_TOT_ADJ                                   0.000087            .            .          .            .            .            .
+

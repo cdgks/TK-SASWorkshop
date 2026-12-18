@@ -1,0 +1,84 @@
+                                                   The Jenner System               03:37 Friday, December 18, 2026     1
+
+                                                 The GLIMMIX Procedure
+                                                   Model Information                    
+
+                                Data Set                   WORK.COMBINED_DATA           
+                                Response Variable          zbmi                         
+                                Response Distribution      Gaussian                     
+                                Link Function              Identity                     
+                                Variance Function          Default                      
+                                Variance Matrix            Diagonal                     
+                                Estimation Technique       Restricted Maximum Likelihood
+                                Degrees of Freedom Method  Residual                     
+
+                                                Class Level Information       
+
+                                         Class           Levels  Values       
+                                         ------------  --------  -------------
+                                         momethnicity         7  1 2 3 4 5 6 7
+                                         CHILDGENDER1         2  Female Male  
+
+                                         Number of Observations Read        98
+                                         Number of Observations Used        93
+
+                                                       Dimensions           
+
+                                            Covariance Parameters          1
+                                            Columns in X                  15
+                                            Columns in Z                   0
+                                            Subjects (Blocks in V)         1
+                                            Max Obs per Subject           93
+
+                                                Optimization Information        
+
+                                        Optimization Technique              None
+                                        Parameters in Optimization            14
+                                        Lower Boundaries                       1
+                                        Upper Boundaries                       0
+                                        Fixed Effects               Not Profiled
+
+                                     Convergence criterion (GCONV=1E-8) satisfied.
+
+
+                                                     Fit Statistics          
+
+                                           -2 Res Log Likelihood       149.88
+                                           AIC  (smaller is better)    177.88
+                                           AICC (smaller is better)    184.34
+                                           BIC  (smaller is better)    211.23
+                                           CAIC (smaller is better)    225.23
+                                           HQIC (smaller is better)    191.25
+                                           Pearson Chi-Square           20.23
+                                           Pearson Chi-Square / DF       0.25
+
+                                                  Parameter Estimates                                            
+
+       Effect        cmr_spl   momethnicity  CHILDGENDER1  Estimate  Standard Error        DF   t Value  Pr > |t|
+       ------------  --------  ------------  ------------  --------  --------------  --------  --------  --------
+       Intercept                                             2.6225          0.6655        80      3.94    0.0002
+       ageinmonths                                         -0.00116        0.001508        80     -0.77    0.4424
+       momethnicity            1                            -0.3858          0.5330        80     -0.72    0.4713
+       momethnicity            2                            -0.5646          0.5350        80     -1.06    0.2945
+       momethnicity            3                            -0.3647          0.5387        80     -0.68    0.5003
+       momethnicity            4                             0.2448          0.6388        80      0.38    0.7026
+       momethnicity            5                            -0.7806          0.7216        80     -1.08    0.2826
+       momethnicity            6                            -0.9473          0.7378        80     -1.28    0.2029
+       momethnicity            7                                  0               .         .         .         .
+       CHILDGENDER1                          Female         -0.1965          0.1146        80     -1.72    0.0901
+       CHILDGENDER1                          Male                 0               .         .         .         .
+       cmr_spl       1                                       1.2586          0.2767        80      4.55    <.0001
+       cmr_spl       2                                      -0.7048          0.4125        80     -1.71    0.0914
+       cmr_spl       3                                       0.6075          1.2652        80      0.48    0.6324
+       cmr_spl       4                                       0.1976          1.6240        80      0.12    0.9035
+       Scale                                                 0.2528         0.03998         .         .         .
+
+                                            Type III Tests of Fixed Effects           
+
+                                  Effect          Num DF    Den DF   F Value    Pr > F
+                                  ------------  --------  --------  --------  --------
+                                  ageinmonths          1        80      0.60    0.4424
+                                  momethnicity         6        80      1.20    0.3153
+                                  CHILDGENDER1         1        80      2.94    0.0901
+                                  cmr_spl              4        80     19.70    <.0001
+

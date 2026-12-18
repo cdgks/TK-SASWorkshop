@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_zbmi_groups_first_last_obs",
+  "source_file": "SAS workshop script.sas",
+  "source_blob_sha": "0356324b2e42fc1832afc17b357db4a50e455de1",
+  "source_commit": "9dd9c99e0d2322352dfe9ef9211cc0d01f24e7b3",
+  "notes": "first 90 rows of eg_data.csv inlined as datalines in place of PROC IMPORT; script steps up to the eg_data2 import kept as written"
+}

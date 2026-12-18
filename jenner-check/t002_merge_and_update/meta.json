@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_merge_and_update",
+  "source_file": "SAS workshop script.sas",
+  "source_blob_sha": "0356324b2e42fc1832afc17b357db4a50e455de1",
+  "source_commit": "9dd9c99e0d2322352dfe9ef9211cc0d01f24e7b3",
+  "notes": "98 rows of eg_data.csv and the matching eg_data2.csv rows inlined as datalines; sort, merge, update and merge(in=a) steps as written (the deliberately unsorted first merge is omitted)"
+}

@@ -1,0 +1,384 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          data eg_data;
+5          infile datalines dsd truncover;
+6          input subject :$12. instanceid instancedate :yymmdd10. zbmi ageinmonths momethnicity cmr_zscr_tot_adj CHILDGENDER1 :$6.;
+7          format instancedate yymmdd10.;
+8          datalines;
+107        ;
+108        run;
+
+NOTE: The data set WORK.EG_DATA has 98 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+109
+110        data eg_data2;
+111        infile datalines dsd truncover;
+112        input subject :$12. instanceid FAMILY_INCOM :$30.;
+113        datalines;
+212        ;
+213        run;
+
+NOTE: The data set WORK.EG_DATA2 has 98 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+214
+215        *oh no! the data isn't properly sorted, you need to do that first!;
+216        proc sort data=eg_data;
+217        by subject instanceid;
+218        run;
+NOTE: There were 98 observations read from the data set WORK.EG_DATA.
+NOTE: The data set WORK.EG_DATA has 98 observations and 8 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+219
+220        proc sort data=eg_data2;
+221        by subject instanceid;
+222        run;
+NOTE: There were 98 observations read from the data set WORK.EG_DATA2.
+NOTE: The data set WORK.EG_DATA2 has 98 observations and 3 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+223
+224        data combined_data;
+225        merge eg_data eg_data2;
+226        by subject instanceid;
+227        run;
+
+NOTE: There were 98 observations read from the data set WORK.EG_DATA.
+NOTE: There were 98 observations read from the data set WORK.EG_DATA2.
+NOTE: The data set WORK.COMBINED_DATA has 98 observations and 9 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+228
+229        *different way to merge data together using update;
+230        data combined_data;
+231        update eg_data eg_data2;
+232        by subject instanceid;
+233        run;
+
+NOTE: There were 98 observations read from the data set WORK.EG_DATA.
+NOTE: There were 98 observations read from the data set WORK.EG_DATA2.
+NOTE: The data set WORK.COMBINED_DATA has 98 observations and 9 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+234
+235        *this site explains the differences pretty well: https://documentation.sas.com/?cdcId=pgmsascdc&cdcVersion=9.4_3.5&docsetId=basess&docsetTarget=n1qgf6rn4q6h39n15n9613l3z1d2.htm&locale=en;
+236        *I find 'update' most useful if I want to merge 1 to 1, and 'merge' most useful if I want to do a many to 1 merge;
+237
+238        *you can also specify if you only want to include observations from one of the datasets;
+239        data combined_data;
+240        merge eg_data(in=a) eg_data2;
+241        by subject instanceid;
+242        if a;
+243        run;
+
+NOTE: There were 98 observations read from the data set WORK.EG_DATA.
+NOTE: There were 98 observations read from the data set WORK.EG_DATA2.
+NOTE: The data set WORK.COMBINED_DATA has 98 observations and 9 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+244
+245        %macro type3_MI_mixed(type3table);
+246        *Identify Terms as Denomiator*;
+247        data type3table;
+248        *length Denominator $50;
+249        set &type3table;
+250        Denominator = trim(scan(ErrorTerm,2,'()'));
+251        run;
+252        proc freq data=type3table noprint;
+253        where Denominator~=' ';
+254        table Denominator /out=Denominator_name;
+255        run;
+256        *Identify Terms as Numerators*;
+257        data error_set;
+258        set type3table;
+259        keep _imputation_ source df MS;
+260        run;
+261        proc sort data=error_set;
+262        by source;
+263        run;
+264        data Denominator_name;
+265        set Denominator_name;
+266        rename Denominator=source;
+267        run;
+268        proc sort data=Denominator_name;
+269        by source;
+270        run;
+271        *Merge Denominators to Each Error Source*;
+272        data error_set;
+273        merge error_set (in=in1) Denominator_name (in=in2);
+274        by source;
+275        if in2=1;
+276        rename source=denominator DF=de_DF MS=MSE;
+277        drop count percent;
+278        run;
+279        proc sort data=error_set;
+280        by _imputation_ Denominator;
+281        run;
+282        proc sort data=type3table;
+283        by _imputation_ Denominator;
+284        run;
+285        data type3table;
+286        merge type3table error_set;
+287        by _imputation_ Denominator;
+288        label MSE='Mean Squared Error';
+289        run;
+290        *Adjust F-statistics by Multiple Imputation*;
+291        data type3table;
+292        set type3table;
+293        An=1/MS;
+294        Bn=1/(MS**2 * DF);
+295        Ad=1/MSE;
+296        Bd=1/(MSE**2 * de_DF);
+297        run;
+298        proc means data=type3table noprint;
+299        class source;
+300        output out=MIanalyze mean(An Bn Ad Bd)=ave_An ave_Bn ave_Ad ave_Bd var(An Ad)=ave_Cn
+301        ave_Cd max(_Imputation_)=M;
+302        run;
+303        data MIanalyze;
+304        set MIanalyze;
+305        rn=2* ave_An**2 /( 2*ave_Bn+(M+1)*ave_Cn/M );
+306        rd=2* ave_Ad**2 /( 2*ave_Bd+(M+1)*ave_Cd/M );
+307        MI_F=ave_Ad/ave_An;
+308        p_value=1-PROBF(MI_F,rn,rd);
+309        run;
+310        data finaloutput;
+311        set MIanalyze;
+312        where Source~=' ' and p_value~=.;
+313        keep Source M rd rn MI_F p_value;
+314        label M='# of Imputation' rn=DF rd='Error DF' MI_F='MI adjusted F' p_value='p-value';
+315        run;
+316        proc sort data=finaloutput;
+317        by source;
+318        run;
+319        proc sort data=type3table;
+320        by source;
+321        run;
+322        data finaloutput;
+323        merge finaloutput type3table (where=(_imputation_=1) keep=_imputation_ source
+324        ErrorTerm);
+325        by source;
+326        run;
+327        proc print data= finaloutput label;
+328        where p_value~=.;
+329        var source M rn ErrorTerm rd MI_F p_value;
+330        run;
+331        %mend;
+332
+333        *multiple imputaiton in SAS;
+334
+335        *Creating the multiple imputation datasets (in one file);
+336        proc mi data=combined_data out=mi_test nimpute=20 seed=894321;
+337        class momethnicity CHILDGENDER1 FAMILY_INCOM;
+338        var zbmi ageinmonths momethnicity CHILDGENDER1 cmr_zscr_tot_adj FAMILY_INCOM;
+339        fcs discrim (momethnicity CHILDGENDER1 FAMILY_INCOM/classeffects=include) plots=TRACE;
+340        run;
+NOTE: PROC MI: no chain was collected for the mean of momethnicity, so it was not plotted.
+NOTE: PROC MI: no chain was collected for the mean of CHILDGENDER1, so it was not plotted.
+NOTE: PROC MI: no chain was collected for the mean of FAMILY_INCOM, so it was not plotted.
+NOTE: The data set WORK.MI_TEST has 1960 observations and 10 variables.
+NOTE: PROCEDURE MI used (Total process time):
+      real time           0.38 seconds
+      cpu time            0.36 seconds
+      
+
+341
+342
+343        *Running the model of the multiple imputed datasets;
+344        proc mixed data=mi_test METHOD=TYPE3;
+345        class momethnicity CHILDGENDER1;
+346        model zbmi = ageinmonths momethnicity CHILDGENDER1 cmr_zscr_tot_adj /s;
+347         by _imputation_;
+348         ods output SolutionF  = mi_parms_est Type3=type3table;
+349         run;
+NOTE: PROCEDURE MIXED used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.04 seconds
+      
+
+350        *Pooling the results;
+351         proc mianalyze parms=mi_parms_est;
+352        class momethnicity CHILDGENDER1;
+353        modeleffects intercept ageinmonths momethnicity CHILDGENDER1 cmr_zscr_tot_adj;
+354        title'Imputation - pooling';
+355        ods output ParameterEstimates=mi_output;
+356        run;
+NOTE: PROCEDURE MIANALYZE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+357
+358        *macro I found on the official SAS website by someone from NYU: https://support.sas.com/resources/papers/proceedings14/1543-2014.pdf;
+359        %type3_MI_mixed(type3table);
+
+NOTE: There were 10 observations read from the data set WORK.TYPE3TABLE.
+NOTE: The data set WORK.TYPE3TABLE has 10 observations and 11 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+NOTE: There were 4 observations read from the data set WORK.TYPE3TABLE.
+      WHERE Denominator not = ' ';
+NOTE: The data set WORK.DENOMINATOR_NAME has 1 observations and 3 variables.
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+
+NOTE: There were 10 observations read from the data set WORK.TYPE3TABLE.
+NOTE: The data set WORK.ERROR_SET has 10 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: There were 10 observations read from the data set WORK.ERROR_SET.
+NOTE: The data set WORK.ERROR_SET has 10 observations and 4 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+
+NOTE: There were 1 observations read from the data set WORK.DENOMINATOR_NAME.
+NOTE: The data set WORK.DENOMINATOR_NAME has 1 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: There were 1 observations read from the data set WORK.DENOMINATOR_NAME.
+NOTE: The data set WORK.DENOMINATOR_NAME has 1 observations and 3 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+WARNING: Multiple lengths were specified for the BY variable source by input data sets. This may cause unexpected results.
+
+NOTE: There were 10 observations read from the data set WORK.ERROR_SET.
+NOTE: There were 1 observations read from the data set WORK.DENOMINATOR_NAME.
+NOTE: The data set WORK.ERROR_SET has 2 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+NOTE: There were 2 observations read from the data set WORK.ERROR_SET.
+NOTE: The data set WORK.ERROR_SET has 2 observations and 4 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: There were 10 observations read from the data set WORK.TYPE3TABLE.
+NOTE: The data set WORK.TYPE3TABLE has 10 observations and 11 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+WARNING: Multiple lengths were specified for the BY variable Denominator by input data sets. This may cause unexpected results.
+
+NOTE: There were 10 observations read from the data set WORK.TYPE3TABLE.
+NOTE: There were 2 observations read from the data set WORK.ERROR_SET.
+NOTE: The data set WORK.TYPE3TABLE has 11 observations and 13 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+NOTE: Missing values were generated as a result of performing an operation on missing values.
+      Each place is given by: (Number of times) at (Line):(Column).
+
+NOTE: There were 11 observations read from the data set WORK.TYPE3TABLE.
+NOTE: The data set WORK.TYPE3TABLE has 11 observations and 17 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+NOTE: There were 11 observations read from the data set WORK.TYPE3TABLE.
+NOTE: The data set WORK.MIANALYZE has 6 observations and 10 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: Missing values were generated as a result of performing an operation on missing values.
+      Each place is given by: (Number of times) at (Line):(Column).
+
+NOTE: There were 6 observations read from the data set WORK.MIANALYZE.
+NOTE: The data set WORK.MIANALYZE has 6 observations and 14 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+
+NOTE: There were 0 observations read from the data set WORK.MIANALYZE.
+      WHERE (Source not = ' ') and (p_value not = .);
+NOTE: The data set WORK.FINALOUTPUT has 0 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+NOTE: Input data set is empty.
+NOTE: The data set WORK.FINALOUTPUT has 0 observations and 6 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+NOTE: There were 11 observations read from the data set WORK.TYPE3TABLE.
+NOTE: The data set WORK.TYPE3TABLE has 11 observations and 17 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+
+NOTE: There were 0 observations read from the data set WORK.FINALOUTPUT.
+NOTE: There were 5 observations read from the data set WORK.TYPE3TABLE.
+      WHERE _imputation_=1;
+NOTE: The data set WORK.FINALOUTPUT has 5 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+NOTE: No observations were selected from data set WORK.FINALOUTPUT.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+

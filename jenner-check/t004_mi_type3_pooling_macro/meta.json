@@ -1,0 +1,7 @@
+{
+  "bundle": "t004_mi_type3_pooling_macro",
+  "source_file": "type3 pooling macro.sas + SAS workshop script.sas",
+  "source_blob_sha": "4a516e2d120bf8afa6a61baa829c9dc65bb0d758",
+  "source_commit": "9dd9c99e0d2322352dfe9ef9211cc0d01f24e7b3",
+  "notes": "98-row sample inlined; type3_MI_mixed macro definition plus the PROC MI / PROC MIXED / PROC MIANALYZE steps and the macro call as written"
+}
